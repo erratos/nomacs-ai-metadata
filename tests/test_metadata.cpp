@@ -166,6 +166,22 @@ Steps: 25, Seed: 1, Civitai resources: [{"type":"checkpoint","modelName":"Big, M
         QCOMPARE(i.prompt, "a cat, on a roof");
     }
 
+    void comfyGuiderWithoutCfg()
+    {
+        const QByteArray graph = R"J({
+"1":{"class_type":"UNETLoader","inputs":{"unet_name":"m.safetensors"}},
+"2":{"class_type":"BasicGuider","inputs":{"model":["1",0],"conditioning":["3",0]}},
+"3":{"class_type":"CLIPTextEncode","inputs":{"text":"a cat","clip":["9",0]}},
+"4":{"class_type":"BasicScheduler","inputs":{"scheduler":"beta","steps":18,"denoise":1.0,"model":["1",0]}},
+"5":{"class_type":"SamplerCustomAdvanced","inputs":{"guider":["2",0],"sigmas":["4",0]}},
+"6":{"class_type":"SaveImage","inputs":{"filename_prefix":"a","images":["5",0]}}
+})J";
+        const auto i = read(png(text("prompt", graph)), "a_00001_.png");
+        QCOMPARE(i.prompt, "a cat");
+        QCOMPARE(i.param("Steps"), "18");
+        QVERIFY(!i.param("CFG scale").isEmpty()); // says there is none
+    }
+
     void comfyCycleEnds()
     {
         read(png(text("prompt", R"({"1":{"class_type":"KSampler","inputs":{"steps":1,"denoise":0.5,"model":["1",0],"positive":["1",0],"latent_image":["1",0]}},"2":{"class_type":"SaveImage","inputs":{"images":["1",0],"filename_prefix":["2",0]}}})")));

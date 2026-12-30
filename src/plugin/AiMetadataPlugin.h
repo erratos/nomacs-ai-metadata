@@ -5,7 +5,7 @@
 
 #include <QPointer>
 
-class AiMetadataDock;
+class AiMetadataPanel;
 
 /// Menu entry "Plugins > AI Metadata": shows or hides the panel.
 class AiMetadataPlugin : public QObject, nmc::DkPluginInterface
@@ -20,5 +20,5 @@ public:
                                                     QSharedPointer<nmc::DkImageContainer> imgC) const override;
 
 private:
-    mutable QPointer<AiMetadataDock> mDock; // runPlugin() is const; the main window owns the panel
+    mutable QPointer<AiMetadataPanel> mPanel; // runPlugin() is const; the main window owns the panel
 };

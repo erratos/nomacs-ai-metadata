@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "AiMetadataPlugin.h"
 
-#include "AiMetadataDock.h"
+#include "AiMetadataPanel.h"
 
 #include <QThread>
 
@@ -16,11 +16,9 @@ QSharedPointer<nmc::DkImageContainer> AiMetadataPlugin::runPlugin(const QString 
     if (QThread::currentThread() != qApp->thread())
         return imgC; // batch processing: leave the image as it is
 
-    if (mDock) {
-        mDock->setVisible(!mDock->isVisible());
-    } else if (QMainWindow *window = getMainWindow()) {
-        mDock = new AiMetadataDock(window);
-        mDock->attach();
-    }
+    if (mPanel)
+        mPanel->toggle();
+    else if (QMainWindow *window = getMainWindow())
+        mPanel = new AiMetadataPanel(window);
     return {}; // null: the image was not edited
 }

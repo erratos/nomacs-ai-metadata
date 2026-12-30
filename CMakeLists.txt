@@ -40,8 +40,9 @@ if(BUILD_PLUGIN)
 
     add_library(
         aiMetadataPlugin MODULE
-        src/plugin/AiMetadataDock.cpp
+        src/plugin/AiMetadataPanel.cpp
         src/plugin/AiMetadataPlugin.cpp
+        src/plugin/AiMetadataView.cpp
     )
     set(nomacs_src "${NOMACS_SOURCE_DIR}/ImageLounge/src")
     target_include_directories(

@@ -50,9 +50,13 @@ Build it again if it stops loading after a nomacs or Qt update.
 
 ## Use
 
-**Plugins > AI Metadata** shows or hides the panel. A shortcut can be assigned in the nomacs settings once the
-Plugins menu has been opened. nomacs only loads plugins on demand, so the panel has to be opened once per session.
-"Raw" shows the metadata as stored in the file. The interface is in English or French.
+**Plugins > AI Metadata** shows or hides the panel. It lies over the image, above nomacs' own "File Info", in the
+same style. Long prompts are cut to a few lines; "Show all" unfolds them. The buttons at the top copy
+everything, show the metadata as stored in the file, move the panel to the side of the window (and back;
+the choice is remembered) and close it. "Hide All Panels" applies to it too.
+
+A shortcut can be assigned in the nomacs settings once the Plugins menu has been opened. nomacs only loads plugins on
+demand, so the panel has to be opened once per session. The interface is in English or French.
 
 ## Development
 

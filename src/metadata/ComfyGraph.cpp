@@ -753,6 +753,8 @@ GenerationInfo ComfyGraph::describe(const Node &sampler) const
     info.setParam(str("Sampler"), samplerName);
     info.setParam(str("Scheduler"), scheduler);
     info.setParam(str("CFG scale"), number(guide, {str("cfg")}));
+    if (guide.type == QLatin1String("BasicGuider"))
+        info.setParam(str("CFG scale"), loc("none", "sans")); // this node has no such setting
     info.setParam(str("Seed"), seed);
     info.setParam(str("Denoising strength"), denoise);
     for (const Param &p : std::as_const(trace.params))
