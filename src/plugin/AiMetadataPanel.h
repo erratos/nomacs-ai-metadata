@@ -3,9 +3,12 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QRegion>
 #include <QSharedPointer>
+#include <QTimer>
 
 class AiMetadataView;
+class QAction;
 class QBoxLayout;
 class QDockWidget;
 class QMainWindow;
@@ -25,12 +28,14 @@ public:
     explicit AiMetadataPanel(QMainWindow *window);
     ~AiMetadataPanel() override;
 
-    void toggle();
+    void toggle(); ///< remembered for the next start
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    void addToMenus();
+    void updateClickableArea();
     bool findOverlayPlace();
     void place(bool docked);
     void updateVisibility();
@@ -46,7 +51,13 @@ private:
     QBoxLayout *mColumn = nullptr; ///< right column of that area
     int mRow = 0; ///< place of the view in the column
 
-    bool mWanted = true;
+    QAction *mAction; ///< entry of the Panels menus
+    QTimer mMaskTimer;
+    bool mMaskAgain = false;
+    QRegion mNativeMask; ///< as nomacs set it
+    QRegion mOurMask; ///< with the view added
+
+    bool mWanted = false;
     bool mPanelsHidden = false; ///< "Hide all panels" of nomacs
     bool mDocked = false;
     bool mStale = true; ///< the image changed while the view was hidden

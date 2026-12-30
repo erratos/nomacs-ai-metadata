@@ -15,6 +15,7 @@ class AiMetadataPlugin : public QObject, nmc::DkPluginInterface
     Q_PLUGIN_METADATA(IID "com.nomacs.ImageLounge.AiMetadataPlugin/1.0" FILE "AiMetadataPlugin.json")
 
 public:
+    AiMetadataPlugin();
     QImage image() const override;
     QSharedPointer<nmc::DkImageContainer> runPlugin(const QString &runID,
                                                     QSharedPointer<nmc::DkImageContainer> imgC) const override;

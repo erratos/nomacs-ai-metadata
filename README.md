@@ -41,27 +41,34 @@ headers, at the revision of the installed Arch package; on other systems, pass i
 
 ```bash
 scripts/build.sh
-sudo install -m 755 build/libaiMetadataPlugin.so /usr/lib/nomacs-plugins/
+scripts/install.sh
 ```
 
-To try it without installing: `QT_PLUGIN_PATH="$PWD/build" nomacs image.png`.
+`install.sh` needs no root access (`--remove` undoes it). It copies the plugin to `~/.local/share/nomacs-ai-metadata` and
+a small launcher to `~/.local/bin/nomacs`, which must come before `/usr/bin` in `PATH`. nomacs only loads its
+plugins when its Plugins menu opens; the launcher makes it do so at startup, so that the panel is always in the
+Panels menu. Without the launcher, copying `build/libaiMetadataPlugin.so` to `/usr/lib/nomacs-plugins/` works too, but the
+Plugins menu has to be opened once per session.
 
-Build it again if it stops loading after a nomacs or Qt update.
+To try it without installing: `QT_PLUGIN_PATH="$PWD/build" QT_QPA_GENERIC_PLUGINS=nomacs-ai-metadata nomacs image.png`.
+
+Build and install it again if it stops loading after a nomacs or Qt update.
 
 ## Use
 
-**Plugins > AI Metadata** shows or hides the panel. It lies over the image, above nomacs' own "File Info", in the
+**Panels > AI Metadata**, in the menu bar or the context menu, shows or hides the panel. Like the native panels,
+it comes back at the next start if it was open. It lies over the image, above nomacs' own "File Info", in the
 same style. Long prompts are cut to a few lines; "Show all" unfolds them. The buttons at the top copy
 everything, show the metadata as stored in the file, move the panel to the side of the window (and back;
 the choice is remembered) and close it. "Hide All Panels" applies to it too.
 
-A shortcut can be assigned in the nomacs settings once the Plugins menu has been opened. nomacs only loads plugins on
-demand, so the panel has to be opened once per session. The interface is in English or French.
+A shortcut can be assigned to the entry of the Plugins menu in the nomacs settings. The interface is in English or French.
 
 ## Development
 
 - `src/metadata`: reading and interpretation, without any dependency on nomacs.
 - `src/plugin`: the panel.
+- `src/starter`: makes nomacs load its plugins at startup.
 - `build/aimeta-dump [--summary] FILE|FOLDER…` prints what the panel would show.
 
 Licence: GPL-3.0-or-later, like nomacs.

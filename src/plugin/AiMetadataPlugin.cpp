@@ -4,6 +4,16 @@
 #include "AiMetadataPanel.h"
 
 #include <QThread>
+#include <QTimer>
+
+AiMetadataPlugin::AiMetadataPlugin()
+{
+    // Once nomacs has finished loading: adds the entry to the Panels menus
+    QTimer::singleShot(0, this, [this] {
+        if (QMainWindow *window = getMainWindow(); window && !mPanel)
+            mPanel = new AiMetadataPanel(window);
+    });
+}
 
 QImage AiMetadataPlugin::image() const
 {
@@ -18,7 +28,5 @@ QSharedPointer<nmc::DkImageContainer> AiMetadataPlugin::runPlugin(const QString 
 
     if (mPanel)
         mPanel->toggle();
-    else if (QMainWindow *window = getMainWindow())
-        mPanel = new AiMetadataPanel(window);
     return {}; // null: the image was not edited
 }

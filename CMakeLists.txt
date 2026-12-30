@@ -52,6 +52,13 @@ if(BUILD_PLUGIN)
     target_compile_definitions(aiMetadataPlugin PRIVATE WITH_PLUGINS)
     target_compile_options(aiMetadataPlugin PRIVATE -Wall -Wextra)
     target_link_libraries(aiMetadataPlugin PRIVATE aimeta Qt6::Widgets Qt6::Network "${NOMACS_CORE_LIBRARY}")
+
+    # Loads the plugins of nomacs at startup
+    add_library(aiMetadataStarter MODULE src/starter/Starter.cpp)
+    target_link_libraries(aiMetadataStarter PRIVATE Qt6::Widgets)
+    target_compile_options(aiMetadataStarter PRIVATE -Wall -Wextra)
+    set_target_properties(aiMetadataStarter PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/generic")
+
     install(TARGETS aiMetadataPlugin LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/nomacs-plugins")
 endif()
 
