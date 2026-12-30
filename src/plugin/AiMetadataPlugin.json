@@ -1,0 +1,11 @@
+{
+    "PluginName"    : "AI Metadata",
+    "AuthorName"    : "erratos",
+    "Company"       : "",
+    "DateCreated"   : "2026-12-30",
+    "DateModified"  : "2026-12-30",
+    "Description"   : "Shows how an AI-generated image was made: model, prompt, LoRAs, seed, steps... Reads the metadata of ComfyUI, InvokeAI, AUTOMATIC1111, Forge, Civitai, SwarmUI, Fooocus, NovelAI, Draw Things and others.",
+    "Tagline"       : "Prompt, model and settings of AI-generated images",
+    "PluginId"      : "e7c41f0b9d2a4c5f8a3b6d1e0f5c7a92",
+    "Version"       : "0.1.0"
+}
