@@ -209,7 +209,7 @@ void readXmp(const QByteArray &data, RawMetadata &raw)
         const auto attributes = xml.attributes();
         for (const auto &a : attributes) {
             if (wanted.contains(a.name().toString()))
-                add(raw, QStringLiteral("Xmp.") + a.name(), a.value().toString());
+                add(raw, QStringLiteral("Xmp.") + a.name().toString(), a.value().toString());
         }
         const QString name = xml.name().toString();
         if (wanted.contains(name))

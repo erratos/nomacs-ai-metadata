@@ -35,24 +35,38 @@ Images whose metadata was removed (most social networks, some download sites) sh
 
 ## Build and install
 
-Needs CMake, a C++20 compiler, Qt 6 (base) and zlib. `scripts/build.sh` clones the nomacs sources for their
-headers, at the revision of the installed Arch package; on other systems, pass it:
-`scripts/build.sh https://github.com/nomacs/nomacs.git REVISION`.
+Needs nomacs 3.21 or later, built with Qt 6 and plugin support; git, CMake and a C++20 compiler; the development
+files of Qt 6 (base), zlib and Exiv2.
+
+| Distribution | Packages, besides nomacs |
+|---|---|
+| Arch | `git cmake gcc make qt6-base zlib exiv2` |
+| Fedora | `git cmake gcc-c++ make qt6-qtbase-devel zlib-devel exiv2-devel` |
+| openSUSE | `git cmake gcc-c++ make qt6-base-devel zlib-devel libexiv2-devel` |
 
 ```bash
 scripts/build.sh
 scripts/install.sh
 ```
 
+`build.sh` asks the installed nomacs for its version, and takes the matching headers from the nomacs repository:
+releases and development versions (such as `nomacs-git`) both work. If it guesses wrong, give it a tag or a commit:
+`scripts/build.sh 3.23.5`. For a nomacs that is not in `PATH`, set `NOMACS` to its full path for both scripts; for a
+fork, set `NOMACS_REPO` to the address of its repository.
+
+**Run both scripts again after each update of nomacs or Qt.**
+
+Tested with nomacs 3.21.0, 3.22.4 (Fedora 45), 3.23.3 (openSUSE Tumbleweed), 3.23.5 and a development version (Arch).
+The nomacs package of Debian 13 is built without plugin support: no plugin can work there, and `build.sh` says so.
+Flatpak, Windows and macOS are not supported.
+
 `install.sh` needs no root access (`--remove` undoes it). It copies the plugin to `~/.local/share/nomacs-ai-metadata` and
-a small launcher to `~/.local/bin/nomacs`, which must come before `/usr/bin` in `PATH`. nomacs only loads its
+a small launcher to `~/.local/bin/nomacs`, which must come before the folder of nomacs in `PATH`. nomacs only loads its
 plugins when its Plugins menu opens; the launcher makes it do so at startup, so that the panel is always in the
 Panels menu. Without the launcher, copying `build/libaiMetadataPlugin.so` to `/usr/lib/nomacs-plugins/` works too, but the
 Plugins menu has to be opened once per session.
 
 To try it without installing: `QT_PLUGIN_PATH="$PWD/build" QT_QPA_GENERIC_PLUGINS=nomacs-ai-metadata nomacs image.png`.
-
-Build and install it again if it stops loading after a nomacs or Qt update.
 
 ## Use
 

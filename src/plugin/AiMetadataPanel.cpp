@@ -31,6 +31,12 @@ QSettings settings()
     return QSettings(QStringLiteral("nomacs"), QStringLiteral("AI Metadata"));
 }
 
+/// Finds an action of nomacs by its name or, before 3.23.4, which gave them none, by its text.
+bool isAction(const QAction *action, const char *name, const char *sourceText)
+{
+    return action->objectName() == QLatin1String(name) || action->text() == QCoreApplication::translate("QObject", sourceText);
+}
+
 }
 
 AiMetadataPanel::AiMetadataPanel(QMainWindow *window)
@@ -63,7 +69,7 @@ AiMetadataPanel::AiMetadataPanel(QMainWindow *window)
     for (const QMenu *menu : menus) {
         const QList<QAction *> actions = menu->actions();
         for (const QAction *action : actions) {
-            if (action->objectName() != QLatin1String("panel_toggle_all"))
+            if (!isAction(action, "panel_toggle_all", "&Hide All Panels"))
                 continue;
             mPanelsHidden = action->isChecked();
             connect(action, &QAction::toggled, this, [this](bool hidden) {
@@ -104,7 +110,7 @@ void AiMetadataPanel::addToMenus()
     for (QMenu *menu : menus) {
         const QList<QAction *> actions = menu->actions();
         for (qsizetype i = 0; i < actions.size(); ++i) {
-            if (actions[i]->objectName() == QLatin1String("panel_info")) {
+            if (isAction(actions[i], "panel_info", "File &Info")) {
                 menu->insertAction(actions.value(i + 1), mAction);
                 break;
             }

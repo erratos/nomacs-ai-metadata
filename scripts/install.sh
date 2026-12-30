@@ -14,7 +14,23 @@ if [ "${1:-}" = --remove ]; then
     echo "Removed"
     exit
 fi
+. scripts/find-nomacs.sh
+if [ ! -f build/libaiMetadataPlugin.so ]; then
+    echo "Nothing to install: run scripts/build.sh first" >&2
+    exit 1
+fi
+nomacs=$(find_nomacs) || {
+    echo "nomacs not found: install it, or set NOMACS to its path" >&2
+    exit 1
+}
 install -D -m 755 build/libaiMetadataPlugin.so "$dir/libaiMetadataPlugin.so"
 install -D -m 755 build/generic/libaiMetadataStarter.so "$dir/generic/libaiMetadataStarter.so"
-install -D -m 755 scripts/nomacs "$launcher"
+mkdir -p "$(dirname "$launcher")"
+sed "s|@NOMACS@|$nomacs|" scripts/nomacs.in >"$launcher.new"
+chmod 755 "$launcher.new"
+mv "$launcher.new" "$launcher"
 echo "Installed: $dir, $launcher"
+case $(command -v nomacs) in
+"$launcher") ;;
+*) echo "Warning: $(dirname "$launcher") must come first in PATH for the panel to be there from the start" >&2 ;;
+esac

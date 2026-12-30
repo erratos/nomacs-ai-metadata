@@ -3,4 +3,4 @@
 dir=${XDG_DATA_HOME:-$HOME/.local/share}/nomacs-ai-metadata
 export QT_PLUGIN_PATH="$dir${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 export QT_QPA_GENERIC_PLUGINS="nomacs-ai-metadata${QT_QPA_GENERIC_PLUGINS:+,$QT_QPA_GENERIC_PLUGINS}"
-exec /usr/bin/nomacs "$@"
+exec "@NOMACS@" "$@"
