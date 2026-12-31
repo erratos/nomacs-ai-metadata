@@ -33,7 +33,7 @@ Some values are not in the file, and the panel says so:
 
 Images whose metadata was removed (most social networks, some download sites) show nothing.
 
-## Build and install
+## Build and install on Linux
 
 Needs nomacs 3.21 or later, built with Qt 6 and plugin support; git, CMake and a C++20 compiler; the development
 files of Qt 6 (base), zlib and Exiv2.
@@ -58,7 +58,7 @@ fork, set `NOMACS_REPO` to the address of its repository.
 
 Tested with nomacs 3.21.0, 3.22.4 (Fedora 45), 3.23.3 (openSUSE Tumbleweed), 3.23.5 and a development version (Arch).
 The nomacs package of Debian 13 is built without plugin support: no plugin can work there, and `build.sh` says so.
-Flatpak, Windows and macOS are not supported.
+Flatpak and macOS are not supported.
 
 `install.sh` needs no root access (`--remove` undoes it). It copies the plugin to `~/.local/share/nomacs-ai-metadata` and
 a small launcher to `~/.local/bin/nomacs`, which must come before the folder of nomacs in `PATH`. nomacs only loads its
@@ -67,6 +67,22 @@ Panels menu. Without the launcher, copying `build/libaiMetadataPlugin.so` to `/u
 Plugins menu has to be opened once per session.
 
 To try it without installing: `QT_PLUGIN_PATH="$PWD/build" QT_QPA_GENERIC_PLUGINS=nomacs-ai-metadata nomacs image.png`.
+
+## Windows (experimental)
+
+The workflow in `.github/workflows/windows.yml` builds the plugin for the official Windows version of nomacs, and
+starts nomacs with it. Take the package made for **your exact version of nomacs**, then:
+
+1. Close nomacs, and copy the `plugins` and `generic` folders into the folder of `nomacs.exe`.
+2. So that the panel is available from the start, run this once in a terminal, then sign out and back in:
+   `setx QT_QPA_GENERIC_PLUGINS nomacs-ai-metadata`. Only nomacs reacts to it. Without it, the Plugins menu has to be opened
+   once per session.
+
+To remove it, delete `plugins\aiMetadataPlugin.dll` and `generic\aiMetadataStarter.dll`, and run
+`reg delete HKCU\Environment /v QT_QPA_GENERIC_PLUGINS`.
+
+To build it yourself, with Visual Studio 2022 and the version of Qt nomacs uses, follow the steps of the workflow. CMake
+makes the missing import library from `nomacsCore.dll`.
 
 ## Use
 
@@ -83,6 +99,7 @@ A shortcut can be assigned to the entry of the Plugins menu in the nomacs settin
 - `src/metadata`: reading and interpretation, without any dependency on nomacs.
 - `src/plugin`: the panel.
 - `src/starter`: makes nomacs load its plugins at startup.
+- `tests/make-sample.py FILE` writes an image with made-up settings, to try the panel.
 - `build/aimeta-dump [--summary] FILE|FOLDER…` prints what the panel would show.
 
 Licence: GPL-3.0-or-later, like nomacs.

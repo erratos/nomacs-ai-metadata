@@ -9,6 +9,15 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
+if(MSVC)
+    set(warnings /W3)
+    add_compile_options(/utf-8)
+else()
+    set(warnings -Wall -Wextra)
+endif()
+if(WIN32)
+    add_compile_definitions(NOMINMAX)
+endif()
 
 option(BUILD_PLUGIN "Build the nomacs plugin (needs the nomacs sources)" ON)
 option(BUILD_TESTING "Build the tests and aimeta-dump" ON)
@@ -26,7 +35,7 @@ add_library(
 )
 target_include_directories(aimeta PUBLIC src/metadata)
 target_link_libraries(aimeta PUBLIC Qt6::Core PRIVATE ZLIB::ZLIB)
-target_compile_options(aimeta PRIVATE -Wall -Wextra)
+target_compile_options(aimeta PRIVATE ${warnings})
 
 if(BUILD_PLUGIN)
     # nomacs does not install its headers: they come from its sources
@@ -39,6 +48,13 @@ if(BUILD_PLUGIN)
         message(FATAL_ERROR "This version of nomacs is too old: 3.21 or later is needed")
     endif()
     find_library(NOMACS_CORE_LIBRARY nomacsCore REQUIRED)
+    find_path(EXIV2_INCLUDE_DIR exiv2/exiv2.hpp REQUIRED) # used by nomacs headers
+    set(nomacs_library "${NOMACS_CORE_LIBRARY}")
+    if(MSVC AND nomacs_library MATCHES "\\.dll$")
+        include(cmake/ImportLibrary.cmake)
+        make_import_library("${nomacs_library}" "${CMAKE_BINARY_DIR}/nomacsCore.lib")
+        set(nomacs_library "${CMAKE_BINARY_DIR}/nomacsCore.lib")
+    endif()
     find_package(Qt6 REQUIRED COMPONENTS Widgets Network) # Network: used by nomacs headers
     include(GNUInstallDirs)
 
@@ -51,19 +67,26 @@ if(BUILD_PLUGIN)
     set(nomacs_src "${NOMACS_SOURCE_DIR}/ImageLounge/src")
     target_include_directories(
         aiMetadataPlugin SYSTEM
-        PRIVATE "${nomacs_src}" "${nomacs_src}/DkCore" "${nomacs_src}/DkGui"
+        PRIVATE "${nomacs_src}" "${nomacs_src}/DkCore" "${nomacs_src}/DkGui" "${EXIV2_INCLUDE_DIR}"
     )
     target_compile_definitions(aiMetadataPlugin PRIVATE WITH_PLUGINS)
-    target_compile_options(aiMetadataPlugin PRIVATE -Wall -Wextra)
-    target_link_libraries(aiMetadataPlugin PRIVATE aimeta Qt6::Widgets Qt6::Network "${NOMACS_CORE_LIBRARY}")
+    target_compile_options(aiMetadataPlugin PRIVATE ${warnings})
+    target_link_libraries(aiMetadataPlugin PRIVATE aimeta Qt6::Widgets Qt6::Network "${nomacs_library}")
 
     # Loads the plugins of nomacs at startup
     add_library(aiMetadataStarter MODULE src/starter/Starter.cpp)
     target_link_libraries(aiMetadataStarter PRIVATE Qt6::Widgets)
-    target_compile_options(aiMetadataStarter PRIVATE -Wall -Wextra)
+    target_compile_options(aiMetadataStarter PRIVATE ${warnings})
     set_target_properties(aiMetadataStarter PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/generic")
 
-    install(TARGETS aiMetadataPlugin LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/nomacs-plugins")
+    if(WIN32)
+        # The layout of the nomacs folder
+        set_target_properties(aiMetadataPlugin aiMetadataStarter PROPERTIES PREFIX "")
+        install(TARGETS aiMetadataPlugin LIBRARY DESTINATION plugins)
+        install(TARGETS aiMetadataStarter LIBRARY DESTINATION generic)
+    else()
+        install(TARGETS aiMetadataPlugin LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/nomacs-plugins")
+    endif()
 endif()
 
 if(BUILD_TESTING)

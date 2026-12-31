@@ -1,0 +1,111 @@
+# Builds the plugin for the Windows version of nomacs, then starts nomacs with it.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Qt: the version nomacs was built with (appveyor.yml in its sources)
+        # sha256: of nomacs-portable-win.zip, as shown on its release page
+        include:
+          - nomacs: 3.23.5
+            qt: 6.11.1
+            sha256: 2888f67a084eb477224f7b421a2d58881f677cb3504d86d26511fe0088245398
+          - nomacs: 3.22.6
+            qt: 6.9.3
+            sha256: d40b355da246c1bbf99e62fc4f9a91bfee5bb562cede9a7b31fcd869fd5f9ae0
+    defaults:
+      run:
+        shell: bash
+    name: nomacs ${{ matrix.nomacs }}
+    env:
+      NOMACS: ${{ matrix.nomacs }}
+      QT: ${{ matrix.qt }}
+      SHA256: ${{ matrix.sha256 }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get nomacs, and its sources for the headers
+        run: |
+          curl -sSfL -o nomacs.zip "https://github.com/nomacs/nomacs/releases/download/$NOMACS/nomacs-portable-win.zip"
+          echo "$SHA256  nomacs.zip" | sha256sum -c
+          7z x -y -onomacs-zip nomacs.zip > /dev/null
+          exe=$(find nomacs-zip -name nomacs.exe | head -n 1)
+          mv "$(dirname "$exe")" nomacs-app
+          ls nomacs-app
+          GIT_LFS_SKIP_SMUDGE=1 git clone --quiet --depth 1 --branch "$NOMACS" https://github.com/nomacs/nomacs.git nomacs-src
+
+      - name: Get Qt, Exiv2 (headers) and zlib
+        run: |
+          pip install --quiet aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop "$QT" win64_msvc2022_64 --outputdir qt --archives qtbase
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install "exiv2[core]" zlib --triplet x64-windows-static-md
+
+      - name: Build
+        run: |
+          deps=$(cygpath -m "$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md")
+          cmake -S . -B build -A x64 \
+            -DCMAKE_PREFIX_PATH="$(cygpath -m "$PWD/qt/$QT/msvc2022_64");$deps" \
+            -DNOMACS_SOURCE_DIR="$(cygpath -m "$PWD/nomacs-src")" \
+            -DNOMACS_CORE_LIBRARY="$(cygpath -m "$PWD/nomacs-app/nomacsCore.dll")"
+          cmake --build build --config Release --parallel
+          cmake --install build --config Release --prefix package
+          cp LICENSE package/LICENSE-ai-metadata.txt
+
+      - name: Test the reading of metadata
+        run: |
+          PATH="$PWD/qt/$QT/msvc2022_64/bin:$PATH"
+          ctest --test-dir build -C Release --output-on-failure
+
+      - name: Start nomacs with the panel
+        shell: pwsh
+        run: |
+          Copy-Item package/plugins, package/generic nomacs-app -Recurse -Force
+          python tests/make-sample.py sample.png
+          # portable settings, without the welcome dialog of the first start
+          Set-Content nomacs-app/settings.ini "[AppSettings]", "firstTime.nomacs.3=false"
+          reg add "HKCU\Software\nomacs\AI Metadata" /v visible /t REG_SZ /d true /f
+          $env:QT_QPA_GENERIC_PLUGINS = "nomacs-ai-metadata"
+          $image = (Resolve-Path sample.png).Path
+          $nomacs = Start-Process nomacs-app/nomacs.exe -ArgumentList "`"$image`"" -PassThru
+          Start-Sleep 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $shot.Save("$PWD/screenshot.png")
+          $nomacs.Refresh()
+          if ($nomacs.HasExited) { throw "nomacs stopped, code $($nomacs.ExitCode)" }
+          $loaded = $nomacs.Modules.ModuleName
+          Stop-Process $nomacs
+          foreach ($name in "aiMetadataStarter.dll", "aiMetadataPlugin.dll") {
+            if ($loaded -notcontains $name) { throw "$name was not loaded" }
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-metadata-nomacs-${{ matrix.nomacs }}-windows
+          path: package
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screenshot-${{ matrix.nomacs }}
+          path: screenshot.png
+          if-no-files-found: ignore

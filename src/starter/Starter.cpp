@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // nomacs loads its plugins when its Plugins menu first opens. This small Qt plugin, requested by
-// QT_QPA_GENERIC_PLUGINS (see scripts/nomacs), makes it do so at startup, so that the panel is in
+// QT_QPA_GENERIC_PLUGINS (see scripts/nomacs.in), makes it do so at startup, so that the panel is in
 // the Panels menu from the beginning.
 #include <QAction>
 #include <QApplication>
@@ -73,7 +73,8 @@ public:
     QObject *create(const QString &, const QString &) override
     {
         // programs started from nomacs inherit the variable
-        const bool nomacs = QFileInfo(QCoreApplication::applicationFilePath()).fileName() == QLatin1String("nomacs");
+        const QString program = QFileInfo(QCoreApplication::applicationFilePath()).completeBaseName();
+        const bool nomacs = program.compare(QLatin1String("nomacs"), Qt::CaseInsensitive) == 0;
         return nomacs ? new Starter : nullptr;
     }
 };
