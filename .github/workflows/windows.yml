@@ -18,14 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Qt: the version nomacs was built with (appveyor.yml in its sources)
         # sha256: of nomacs-portable-win.zip, as shown on its release page
         include:
           - nomacs: 3.23.5
-            qt: 6.11.1
             sha256: 2888f67a084eb477224f7b421a2d58881f677cb3504d86d26511fe0088245398
           - nomacs: 3.22.6
-            qt: 6.9.3
             sha256: d40b355da246c1bbf99e62fc4f9a91bfee5bb562cede9a7b31fcd869fd5f9ae0
     defaults:
       run:
@@ -33,7 +30,8 @@ jobs:
     name: nomacs ${{ matrix.nomacs }}
     env:
       NOMACS: ${{ matrix.nomacs }}
-      QT: ${{ matrix.qt }}
+      # not newer than the Qt of these versions of nomacs (appveyor.yml in its sources), which would refuse the plugin
+      QT: 6.9.3
       SHA256: ${{ matrix.sha256 }}
 
     steps:
@@ -59,9 +57,10 @@ jobs:
 
       - name: Build
         run: |
-          deps=$(cygpath -m "$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md")
           cmake -S . -B build -A x64 \
-            -DCMAKE_PREFIX_PATH="$(cygpath -m "$PWD/qt/$QT/msvc2022_64");$deps" \
+            -DCMAKE_TOOLCHAIN_FILE="$(cygpath -m "$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake")" \
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md \
+            -DCMAKE_PREFIX_PATH="$(cygpath -m "$PWD/qt/$QT/msvc2022_64")" \
             -DNOMACS_SOURCE_DIR="$(cygpath -m "$PWD/nomacs-src")" \
             -DNOMACS_CORE_LIBRARY="$(cygpath -m "$PWD/nomacs-app/nomacsCore.dll")"
           cmake --build build --config Release --parallel

@@ -81,7 +81,7 @@ starts nomacs with it. Take the package made for **your exact version of nomacs*
 To remove it, delete `plugins\aiMetadataPlugin.dll` and `generic\aiMetadataStarter.dll`, and run
 `reg delete HKCU\Environment /v QT_QPA_GENERIC_PLUGINS`.
 
-To build it yourself, with Visual Studio 2022 and the version of Qt nomacs uses, follow the steps of the workflow. CMake
+To build it yourself, with Visual Studio and a Qt that is not newer than the one of nomacs, follow the steps of the workflow. CMake
 makes the missing import library from `nomacsCore.dll`.
 
 ## Use
