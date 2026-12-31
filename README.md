@@ -4,6 +4,8 @@ A panel for the [nomacs](https://nomacs.org) image viewer that shows how an AI-g
 model, LoRAs and their weights, prompt, negative prompt, seed, steps, sampler, CFG… It follows the
 image being displayed.
 
+![The panel on a ComfyUI image, in French: model, LoRA, start of the prompt, settings](docs/panel.png)
+
 ## Supported sources
 
 | Source | Read from | Tested on |
