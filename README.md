@@ -71,7 +71,8 @@ To try it without installing: `QT_PLUGIN_PATH="$PWD/build" QT_QPA_GENERIC_PLUGIN
 ## Windows (experimental)
 
 The workflow in `.github/workflows/windows.yml` builds the plugin for the official Windows version of nomacs, and
-starts nomacs with it. Take the package made for **your exact version of nomacs**, then:
+starts nomacs with it. Take the zip made for **your exact version of nomacs** from the
+[releases](https://github.com/erratos/nomacs-ai-metadata/releases), then:
 
 1. Close nomacs, and copy the `plugins` and `generic` folders into the folder of `nomacs.exe`.
 2. So that the panel is available from the start, run this once in a terminal, then sign out and back in:
